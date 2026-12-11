@@ -1,0 +1,34 @@
+name: Terraform Format & Lint
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ '**.tf', '.github/workflows/terraform-lint.yml' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  terraform-checks:
+    name: Validate & Lint IaC
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.14.6"
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v6
+        with:
+          tflint_version: latest
+
+      - name: Initialize & Run TFLint
+        run: |
+          tflint --init
+          tflint --recursive
